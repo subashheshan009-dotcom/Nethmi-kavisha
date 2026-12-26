@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+
+  --color-ivory: #f6f5f2;
+  --color-paper: #fcfbf8;
+  --color-parchment: #ece7de;
+  --color-gold: #c68308;
+  --color-gold-deep: #8f5c04;
+  --color-gold-soft: #f5ebd6;
+  --color-charcoal: #1e1c1a;
+  --color-ink-muted: #5c574f;
+  --color-hairline: #dfd9cf;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-ivory);
+    color: var(--color-charcoal);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    overflow-x: clip;
+    background-color: var(--color-ivory);
+    color: var(--color-charcoal);
+  }
+
+  ::selection {
+    background-color: #ecd8b1;
+    color: #1e1c1a;
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+.torn-edge-card {
+  clip-path: polygon(
+    0% 10px, 6% 3px, 12% 9px, 19% 2px, 26% 8px, 33% 3px, 41% 9px, 49% 2px,
+    56% 8px, 63% 3px, 71% 9px, 79% 2px, 87% 8px, 94% 3px, 100% 9px,
+    100% calc(100% - 9px), 94% calc(100% - 3px), 86% calc(100% - 9px),
+    78% calc(100% - 2px), 70% calc(100% - 8px), 62% calc(100% - 3px),
+    54% calc(100% - 9px), 46% calc(100% - 2px), 38% calc(100% - 8px),
+    30% calc(100% - 3px), 22% calc(100% - 9px), 14% calc(100% - 2px),
+    7% calc(100% - 8px), 0% calc(100% - 3px)
+  );
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Gentle continuous ambient motion (compositor-only transform) */
+@keyframes kenBurnsSlow {
+  0% {
+    transform: scale(1) translate3d(0%, 0%, 0);
+  }
+  50% {
+    transform: scale(1.045) translate3d(-0.6%, -0.8%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0%, 0%, 0);
+  }
+}
+
+@keyframes gentleFloat {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes gentleFloatAlt {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, 6px, 0);
+  }
+}
+
+.ambient-ken-burns {
+  animation: kenBurnsSlow 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ambient-ken-burns-delayed {
+  animation: kenBurnsSlow 26s ease-in-out -8s infinite;
+  will-change: transform;
+}
+
+.ambient-drift {
+  animation: gentleFloat 9s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ambient-drift-alt {
+  animation: gentleFloatAlt 11s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .ambient-ken-burns,
+  .ambient-ken-burns-delayed,
+  .ambient-drift,
+  .ambient-drift-alt {
+    animation: none;
+    transform: none;
+  }
+}

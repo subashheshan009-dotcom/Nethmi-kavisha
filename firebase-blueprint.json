@@ -1,0 +1,91 @@
+{
+  "entities": {
+    "Album": {
+      "title": "Album",
+      "description": "Customizable digital photo album cover metadata and chapter list.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "subtitle": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "dateLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "coverImageUrl": { "type": "string", "minLength": 1, "maxLength": 500, "pattern": "^(https://|/assets/).*$" },
+        "chapters": { "type": "array" },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "subtitle", "dateLabel", "description", "coverImageUrl", "chapters", "updatedByUid", "updatedAt"]
+    },
+    "AlbumPhoto": {
+      "title": "AlbumPhoto",
+      "description": "A curated or hosted photo/video entry inside the digital photo album.",
+      "type": "object",
+      "properties": {
+        "albumId": { "type": "string", "enum": ["nethmi-kavisha"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "caption": { "type": "string", "maxLength": 400 },
+        "dateLabel": { "type": "string", "maxLength": 60 },
+        "chapter": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 500, "pattern": "^(https://|/assets/).*$" },
+        "mediaType": { "type": "string", "enum": ["photo", "video"] },
+        "aspect": { "type": "string", "enum": ["portrait", "landscape", "square", "tall"] },
+        "featured": { "type": "boolean" },
+        "orderIndex": { "type": "integer" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["albumId", "title", "caption", "dateLabel", "chapter", "imageUrl", "mediaType", "aspect", "featured", "orderIndex", "createdByUid", "createdAt"]
+    },
+    "Invitation": {
+      "title": "Invitation",
+      "description": "Retained collection entity.",
+      "type": "object",
+      "properties": {
+        "celebrantName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["celebrantName", "updatedByUid"]
+    },
+    "Rsvp": {
+      "title": "Rsvp",
+      "description": "Retained collection entity.",
+      "type": "object",
+      "properties": {
+        "inviteId": { "type": "string", "enum": ["nethmi-2027"] },
+        "guestName": { "type": "string", "minLength": 1, "maxLength": 80 }
+      },
+      "required": ["inviteId", "guestName"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Read-only host authorization marker document keyed by Firebase UID.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["host"] }
+      },
+      "required": ["role"]
+    }
+  },
+  "firestore": {
+    "/albums/{albumId}": {
+      "schema": { "$ref": "#/entities/Album" },
+      "description": "Publicly readable digital photo album settings editable only by verified host admins."
+    },
+    "/albumPhotos/{photoId}": {
+      "schema": { "$ref": "#/entities/AlbumPhoto" },
+      "description": "Album photo and video metadata scoped strictly to the album."
+    },
+    "/invitations/{inviteId}": {
+      "schema": { "$ref": "#/entities/Invitation" },
+      "description": "Retained collection path."
+    },
+    "/rsvps/{rsvpId}": {
+      "schema": { "$ref": "#/entities/Rsvp" },
+      "description": "Retained collection path."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Privileged host UID records; locked from client writes."
+    }
+  }
+}

@@ -1,0 +1,211 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Hardened Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (
+          request.auth.token.email == 'subashheshan009@gmail.com' &&
+          request.auth.token.email_verified == true
+        ) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isSafeImageUrl(url) {
+      return url is string &&
+        url.size() >= 1 &&
+        url.size() <= 500 &&
+        url.matches('^(https://|/assets/).*$');
+    }
+
+    // --- Validation Blueprints: Digital Photo Album ---
+    function isValidAlbum(data) {
+      return data is map &&
+        data.keys().hasAll([
+          'title', 'subtitle', 'dateLabel', 'description',
+          'coverImageUrl', 'chapters', 'updatedByUid', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'subtitle', 'dateLabel', 'description',
+          'coverImageUrl', 'chapters', 'updatedByUid', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+        data.subtitle is string && data.subtitle.size() >= 1 && data.subtitle.size() <= 80 &&
+        data.dateLabel is string && data.dateLabel.size() >= 1 && data.dateLabel.size() <= 60 &&
+        data.description is string && data.description.size() >= 1 && data.description.size() <= 500 &&
+        isSafeImageUrl(data.coverImageUrl) &&
+        data.chapters is list && data.chapters.size() >= 1 && data.chapters.size() <= 6 &&
+        data.chapters[0] is string && data.chapters[0].size() >= 1 && data.chapters[0].size() <= 50 &&
+        data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128 &&
+        data.updatedByUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.updatedByUid == request.auth.uid &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidAlbumPhoto(data) {
+      return data is map &&
+        data.keys().hasAll([
+          'albumId', 'title', 'caption', 'dateLabel', 'chapter',
+          'imageUrl', 'mediaType', 'aspect', 'featured', 'orderIndex',
+          'createdByUid', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'albumId', 'title', 'caption', 'dateLabel', 'chapter',
+          'imageUrl', 'mediaType', 'aspect', 'featured', 'orderIndex',
+          'createdByUid', 'createdAt'
+        ]) &&
+        data.albumId is string && data.albumId == 'nethmi-kavisha' &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        data.caption is string && data.caption.size() <= 400 &&
+        data.dateLabel is string && data.dateLabel.size() <= 60 &&
+        data.chapter is string && data.chapter.size() >= 1 && data.chapter.size() <= 50 &&
+        isSafeImageUrl(data.imageUrl) &&
+        data.mediaType is string && data.mediaType in ['photo', 'video'] &&
+        data.aspect is string && data.aspect in ['portrait', 'landscape', 'square', 'tall'] &&
+        data.featured is bool &&
+        data.orderIndex is int && data.orderIndex >= 0 && data.orderIndex <= 500 &&
+        data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+        data.createdByUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.createdAt is timestamp;
+    }
+
+    // --- Retained Legacy Blueprints ---
+    function isValidScheduleItem(item) {
+      return item is map &&
+        item.keys().hasAll(['time', 'title', 'detail']) &&
+        item.keys().hasOnly(['time', 'title', 'detail']) &&
+        item.time is string && item.time.size() >= 1 && item.time.size() <= 30 &&
+        item.title is string && item.title.size() >= 1 && item.title.size() <= 80 &&
+        item.detail is string && item.detail.size() <= 180;
+    }
+
+    function isValidInvitation(data) {
+      return data is map &&
+        data.keys().hasAll([
+          'celebrantName', 'eventDate', 'eventTime', 'eventDateLabel', 'eventTimeLabel',
+          'venueName', 'venueAddress', 'googleMapsUrl', 'dressCode', 'dressCodeNote',
+          'welcomeNote', 'rsvpDeadline', 'schedule', 'updatedByUid', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'celebrantName', 'eventDate', 'eventTime', 'eventDateLabel', 'eventTimeLabel',
+          'venueName', 'venueAddress', 'googleMapsUrl', 'dressCode', 'dressCodeNote',
+          'welcomeNote', 'rsvpDeadline', 'schedule', 'updatedByUid', 'updatedAt'
+        ]) &&
+        data.celebrantName is string && data.celebrantName.size() >= 1 && data.celebrantName.size() <= 80 &&
+        data.eventDate is string && data.eventDate.size() == 10 && data.eventDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        data.eventTime is string && data.eventTime.size() == 5 && data.eventTime.matches('^[0-9]{2}:[0-9]{2}$') &&
+        data.eventDateLabel is string && data.eventDateLabel.size() >= 1 && data.eventDateLabel.size() <= 60 &&
+        data.eventTimeLabel is string && data.eventTimeLabel.size() >= 1 && data.eventTimeLabel.size() <= 60 &&
+        data.venueName is string && data.venueName.size() >= 1 && data.venueName.size() <= 120 &&
+        data.venueAddress is string && data.venueAddress.size() >= 1 && data.venueAddress.size() <= 220 &&
+        data.googleMapsUrl is string && data.googleMapsUrl.size() >= 12 && data.googleMapsUrl.size() <= 400 &&
+        data.googleMapsUrl.matches('^https://(www\\.)?(google\\.com/maps|maps\\.google\\.com|maps\\.app\\.goo\\.gl|goo\\.gl/maps).*$') &&
+        data.dressCode is string && data.dressCode.size() >= 1 && data.dressCode.size() <= 100 &&
+        data.dressCodeNote is string && data.dressCodeNote.size() <= 220 &&
+        data.welcomeNote is string && data.welcomeNote.size() >= 1 && data.welcomeNote.size() <= 500 &&
+        data.rsvpDeadline is string && data.rsvpDeadline.size() <= 80 &&
+        data.schedule is list && data.schedule.size() <= 8 &&
+        (data.schedule.size() == 0 || isValidScheduleItem(data.schedule[0])) &&
+        data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128 &&
+        data.updatedByUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.updatedByUid == request.auth.uid &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidRsvp(data) {
+      return data is map &&
+        data.keys().hasAll(['inviteId', 'guestName', 'attendance', 'guestCount', 'wish', 'createdAt']) &&
+        data.keys().hasOnly(['inviteId', 'guestName', 'attendance', 'guestCount', 'wish', 'createdAt']) &&
+        data.inviteId is string && data.inviteId == 'nethmi-2027' &&
+        data.guestName is string && data.guestName.size() >= 1 && data.guestName.size() <= 80 &&
+        data.attendance is string && data.attendance in ['attending', 'declining'] &&
+        data.guestCount is int && data.guestCount >= 0 && data.guestCount <= 10 &&
+        ((data.attendance == 'declining' && data.guestCount == 0) || (data.attendance == 'attending' && data.guestCount >= 1)) &&
+        data.wish is string && data.wish.size() <= 400 &&
+        data.createdAt is timestamp;
+    }
+
+    // --- Collection: /albums/{albumId} ---
+    match /albums/{albumId} {
+      allow get: if isValidId(albumId) && albumId == 'nethmi-kavisha';
+      allow list: if false;
+      allow create: if isAdmin() && isValidId(albumId) && albumId == 'nethmi-kavisha' && isValidAlbum(incoming());
+      allow update: if isValidAlbum(incoming()) && isAdmin() && isValidId(albumId) && albumId == 'nethmi-kavisha' &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'subtitle', 'dateLabel', 'description', 'coverImageUrl', 'chapters', 'updatedByUid', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // --- Collection: /albumPhotos/{photoId} ---
+    match /albumPhotos/{photoId} {
+      allow get: if isValidId(photoId) && existing().albumId == 'nethmi-kavisha';
+      allow list: if existing().albumId == 'nethmi-kavisha';
+      allow create: if isAdmin() && isValidId(photoId) && isValidAlbumPhoto(incoming()) &&
+        incoming().createdByUid == request.auth.uid && incoming().createdAt == request.time;
+      allow update: if isValidAlbumPhoto(incoming()) && isAdmin() && isValidId(photoId) &&
+        incoming().albumId == existing().albumId &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'caption', 'dateLabel', 'chapter', 'imageUrl', 'mediaType', 'aspect', 'featured', 'orderIndex'
+        ]);
+      allow delete: if isAdmin() && isValidId(photoId);
+    }
+
+    // --- Retained Collections ---
+    match /invitations/{inviteId} {
+      allow get: if isValidId(inviteId) && inviteId == 'nethmi-2027';
+      allow list: if false;
+      allow create: if isAdmin() && isValidId(inviteId) && inviteId == 'nethmi-2027' && isValidInvitation(incoming());
+      allow update: if isValidInvitation(incoming()) && isAdmin() && isValidId(inviteId) && inviteId == 'nethmi-2027' &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'celebrantName', 'eventDate', 'eventTime', 'eventDateLabel', 'eventTimeLabel',
+          'venueName', 'venueAddress', 'googleMapsUrl', 'dressCode', 'dressCodeNote',
+          'welcomeNote', 'rsvpDeadline', 'schedule', 'updatedByUid', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /rsvps/{rsvpId} {
+      allow get: if isValidId(rsvpId) && existing().inviteId == 'nethmi-2027';
+      allow list: if existing().inviteId == 'nethmi-2027';
+      allow create: if isValidId(rsvpId) && isValidRsvp(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidRsvp(incoming()) && isAdmin() && isValidId(rsvpId) &&
+        incoming().inviteId == existing().inviteId && incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['guestName', 'attendance', 'guestCount', 'wish']);
+      allow delete: if isAdmin() && isValidId(rsvpId);
+    }
+
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list, create, update, delete: if false;
+    }
+  }
+}

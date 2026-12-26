@@ -1,0 +1,6 @@
+{
+  "name": "Nethmi kavisha — Birthday Invitation",
+  "description": "A minimal editorial digital birthday invitation for Nethmi kavisha on 17 March 2027, featuring countdown, event schedule, venue directions, interactive RSVP, guest wishes, and customizable event details.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
